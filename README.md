@@ -1,3 +1,5 @@
+![Royal blue icon of a large ring with a gold center dot and three spokes fanning out to three smaller rings with tiny azure dots, on a pale background](docs/images/banner.png)
+
 # Bookmark manager demo target
 
 This is the seed repository for the agent swarm's bookmark manager demo. It
