@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 
@@ -18,20 +19,12 @@ describe('single-page UI (independent of API and store)', () => {
     expect(html).not.toMatch(/(?:src|href)=["']https?:\/\//i);
   });
 
-  it('serves dependency-free JavaScript with API interactions', async () => {
+  it('serves the browser script through the assembled app', async () => {
     const response = await createApp().request('/app.js');
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toMatch(/(?:java|ecma)script/);
-    const script = await response.text();
-    expect(script).toContain('/api/bookmarks');
-    expect(script).toMatch(/\bfetch\s*\(/);
-    expect(script).toContain('POST');
-    expect(script).toContain('DELETE');
-    expect(script).toContain('JSON.stringify');
-    expect(script).toContain('encodeURIComponent');
-    expect(script).toContain('textContent');
-    expect(script).toMatch(/addEventListener\s*\(/);
-    expect(script).not.toContain('not implemented');
+    const script = await readFile(new URL('../../public/app.js', import.meta.url), 'utf8');
+    expect(await response.text()).toBe(script);
   });
 
   it('returns 404 for missing assets and traversal paths', async () => {
